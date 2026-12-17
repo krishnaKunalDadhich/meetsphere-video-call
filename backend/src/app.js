@@ -1,3 +1,6 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import express from "express";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
@@ -18,14 +21,17 @@ app.use(express.urlencoded({ limit: "40kb", extended: true }));
 app.use("/api/v1/users", userRoutes);
 
 const start = async () => {
-    const connectionDb = await mongoose.connect("mongodb+srv://krishnakunaldadhich07_db_user:QRwqnlWjKerWjYr9@meetsphere-cluster.ewnnqt6.mongodb.net/");
-    console.log(`MONGO Connected DB Host: ${connectionDb.connection.host}`)
-    console.log(`MONGO Connected DB Name: ${connectionDb.connection.name}`);
-    server.listen(app.get("port"), () => {
-        console.log("LISTENING ON PORT 8000");
-    });
+    try {
+        const connectionDb = await mongoose.connect(process.env.MONGO_URI);
+        console.log(`MONGO Connected DB Host: ${connectionDb.connection.host}`);
+        console.log(`MONGO Connected DB Name: ${connectionDb.connection.name}`);
+        server.listen(app.get("port"), () => {
+            console.log(`LISTENING ON PORT ${app.get("port")}`);
+        });
+    } catch (error) {
+        console.error("MongoDB connection failed:", error.message);
+        process.exit(1);
+    }
 };
-
-
 
 start();
